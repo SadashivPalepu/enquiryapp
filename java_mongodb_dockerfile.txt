@@ -1,0 +1,15 @@
+spring.data.mongodb.uri=mongodb+srv://sadashivpalepu:mongodb1970@bitscluster.l5tgybl.mongodb.net/enquiry_db?appName=bitscluster
+server.port=8082
+
+# Builder stage
+FROM maven:3.8.4-openjdk-17 AS builder
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package -DskipTests
+
+# Runtime stage
+FROM eclipse-temurin:17-alpine
+ARG JAR_FILE=target/*.jar
+COPY --from=builder /app/target/*.jar app.jar
+ENTRYPOINT ["java", "-jar", "/app.jar"]
